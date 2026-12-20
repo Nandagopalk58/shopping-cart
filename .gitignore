@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+deploy_key
+deploy_key.pub
+.pytest_cache/
