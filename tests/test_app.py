@@ -1,19 +1,23 @@
 import pytest
+from sqlalchemy import delete
 
-from app.main import CARTS, app
+from app.db import CartItem, SessionLocal
+from app.main import app
 
 
 @pytest.fixture
 def client():
-    CARTS.clear()
+    with SessionLocal() as session:
+        session.execute(delete(CartItem))
+        session.commit()
     app.config["TESTING"] = True
     return app.test_client()
 
 
-def test_health(client):
+def test_health_reports_database(client):
     res = client.get("/health")
     assert res.status_code == 200
-    assert res.get_json() == {"status": "ok"}
+    assert res.get_json() == {"status": "ok", "database": "up"}
 
 
 def test_list_products(client):
@@ -27,6 +31,19 @@ def test_add_item_and_total(client):
     res = client.post("/cart/alice/items", json={"product_id": 3})
     assert res.status_code == 201
     assert res.get_json()["total"] == 74.48
+
+
+def test_cart_is_persisted_between_requests(client):
+    client.post("/cart/bob/items", json={"product_id": 2, "quantity": 3})
+    res = client.get("/cart/bob")
+    assert res.get_json()["items"][0]["quantity"] == 3
+    assert res.get_json()["total"] == 179.97
+
+
+def test_carts_are_separate_per_user(client):
+    client.post("/cart/alice/items", json={"product_id": 1})
+    res = client.get("/cart/bob")
+    assert res.get_json()["items"] == []
 
 
 def test_add_unknown_product(client):

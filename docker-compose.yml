@@ -1,6 +1,31 @@
 services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cart
+      POSTGRES_USER: cart
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cart -d cart"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   cart-api:
+    # On the server CART_IMAGE is the Docker Hub image; locally it is built from source.
+    image: ${CART_IMAGE:-shopping-cart-local}
     build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://cart:${POSTGRES_PASSWORD}@db:5432/cart
     ports:
       - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -4,4 +4,5 @@ __pycache__/
 .env
 deploy_key
 deploy_key.pub
+*.pem
 .pytest_cache/
