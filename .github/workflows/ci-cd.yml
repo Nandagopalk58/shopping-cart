@@ -69,8 +69,9 @@ jobs:
           echo "$SSH_KEY" > key.pem
           chmod 600 key.pem
           OPTS="-i key.pem -o StrictHostKeyChecking=accept-new"
-          ssh $OPTS $TARGET "mkdir -p ~/shopping-cart"
+          ssh $OPTS $TARGET "mkdir -p ~/shopping-cart/nginx"
           scp $OPTS docker-compose.yml $TARGET:~/shopping-cart/docker-compose.yml
+          scp $OPTS nginx/default.conf $TARGET:~/shopping-cart/nginx/default.conf
           ssh $OPTS $TARGET bash -s <<EOF
           set -e
           cd ~/shopping-cart
@@ -79,6 +80,6 @@ jobs:
           docker rm -f cart 2>/dev/null || true
           docker compose pull
           docker compose up -d
-          sleep 15
-          curl -f http://localhost:5000/health
+          docker compose up -d --no-deps --force-recreate nginx
+          curl -f --retry 10 --retry-delay 3 --retry-all-errors http://localhost/health
           EOF
