@@ -87,6 +87,9 @@ def remove_item(user_id, product_id):
         row = session.get(CartItem, (user_id, product_id))
         if not row:
             return jsonify(error="item not in cart"), 404
-        session.delete(row)
+        if request.args.get("one") and row.quantity > 1:
+            row.quantity -= 1
+        else:
+            session.delete(row)
         session.commit()
         return jsonify(build_cart(session, user_id))
