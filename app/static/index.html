@@ -48,8 +48,8 @@
   }
   function showCart(cart) {
     $("items").replaceChildren(...cart.items.map(i =>
-      row(i.name + " x " + i.quantity + ", " + money(i.line_total), "Remove one",
-        async () => showCart(await api("/cart/" + user + "/items/" + i.product_id + "?one=1", { method: "DELETE" })))));
+      row(i.name + " x " + i.quantity + ", " + money(i.line_total), "Remove",
+        async () => showCart(await api("/cart/" + user + "/items/" + i.id, { method: "DELETE" })))));
     if (!cart.items.length) $("items").textContent = "Your cart is empty. Add a product to start.";
     $("total").textContent = "Total " + money(cart.total);
   }
