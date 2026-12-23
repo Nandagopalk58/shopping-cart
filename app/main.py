@@ -32,6 +32,11 @@ def build_cart(session, user_id):
     return {"user_id": user_id, "items": items, "total": round(total, 2)}
 
 
+@app.get("/")
+def dashboard():
+    return app.send_static_file("index.html")
+
+
 @app.get("/health")
 def health():
     try:

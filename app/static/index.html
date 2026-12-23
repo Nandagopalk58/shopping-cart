@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shopping cart</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 "Segoe UI", sans-serif; max-width: 700px; margin: auto; padding: 24px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #8886; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: #0b6e63; color: #fff; }
+  .total { font-size: 1.6rem; font-weight: 700; text-align: right; }
+</style>
+</head>
+<body>
+<h1>Shopping cart</h1>
+<div id="status" role="status">Loading...</div>
+<h2>Products</h2>
+<div id="products"></div>
+<h2>Your cart</h2>
+<div id="items"></div>
+<p class="total" id="total"></p>
+<script>
+  let user;
+  try { user = localStorage.getItem("cartUser"); } catch (e) {}
+  if (!user) {
+    user = "guest-" + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem("cartUser", user); } catch (e) {}
+  }
+  const $ = id => document.getElementById(id);
+  const money = n => "$" + n.toFixed(2);
+
+  async function api(path, options) {
+    const res = await fetch(path, options);
+    if (!res.ok) throw new Error("Request failed (" + res.status + ")");
+    return res.json();
+  }
+  function row(text, label, onClick) {
+    const div = document.createElement("div");
+    const span = document.createElement("span");
+    const button = document.createElement("button");
+    div.className = "row";
+    span.textContent = text;
+    button.textContent = label;
+    button.onclick = () => run(onClick);
+    div.append(span, button);
+    return div;
+  }
+  function showCart(cart) {
+    $("items").replaceChildren(...cart.items.map(i =>
+      row(i.name + " x " + i.quantity + ", " + money(i.line_total), "Remove",
+        async () => showCart(await api("/cart/" + user + "/items/" + i.product_id, { method: "DELETE" })))));
+    if (!cart.items.length) $("items").textContent = "Your cart is empty. Add a product to start.";
+    $("total").textContent = "Total " + money(cart.total);
+  }
+  async function add(id) {
+    showCart(await api("/cart/" + user + "/items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ product_id: id, quantity: 1 })
+    }));
+  }
+  async function run(task) {
+    try { await task(); $("status").textContent = ""; }
+    catch (e) { $("status").textContent = e.message + ". Please try again."; }
+  }
+  run(async () => {
+    const products = await api("/products");
+    $("products").replaceChildren(...products.map(p =>
+      row(p.name + ", " + money(p.price), "Add to cart", () => add(p.id))));
+    showCart(await api("/cart/" + user));
+  });
+</script>
+</body>
+</html>
