@@ -1,9 +1,11 @@
 from flask import Flask, jsonify, request
+from prometheus_flask_exporter import PrometheusMetrics
 from sqlalchemy import select, text
 
 from app.db import CartItem, SessionLocal, init_db
 
 app = Flask(__name__)
+metrics = PrometheusMetrics(app)
 
 PRODUCTS = {
     1: {"id": 1, "name": "Wireless Mouse", "price": 19.99},

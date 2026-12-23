@@ -18,5 +18,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=3s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
 
-# --preload creates the tables once, before the workers start
-CMD ["gunicorn", "--preload", "--bind", "0.0.0.0:5000", "--workers", "2", "app.main:app"]
+# One worker keeps Prometheus counts in one place; threads handle concurrent requests
+CMD ["gunicorn", "--preload", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "app.main:app"]
