@@ -81,5 +81,5 @@ jobs:
           docker compose pull
           docker compose up -d
           docker compose up -d --no-deps --force-recreate nginx
-          curl -f --retry 10 --retry-delay 3 --retry-all-errors http://localhost/health
+          curl -f --retry 10 --retry-delay 3 --retry-all-errors --resolve 35-154-133-154.sslip.io:443:127.0.0.1 https://35-154-133-154.sslip.io/health
           EOF
