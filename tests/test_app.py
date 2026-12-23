@@ -23,7 +23,7 @@ def test_health_reports_database(client):
 def test_list_products(client):
     res = client.get("/products")
     assert res.status_code == 200
-    assert len(res.get_json()) == 3
+    assert len(res.get_json()) == 10
 
 
 def test_add_item_and_total(client):

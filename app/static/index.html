@@ -47,9 +47,34 @@
     return div;
   }
   function showCart(cart) {
-    $("items").replaceChildren(...cart.items.map(i =>
-      row(i.name + " x " + i.quantity + ", " + money(i.line_total), "Remove",
-        async () => showCart(await api("/cart/" + user + "/items/" + i.id, { method: "DELETE" })))));
+    $("items").replaceChildren(...cart.items.map(i => {
+      const set = n => run(async () => showCart(await api("/cart/" + user + "/items/" + i.id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity: n })
+      })));
+      const button = (label, n) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onclick = () => set(n);
+        return b;
+      };
+      const div = document.createElement("div");
+      const name = document.createElement("span");
+      const box = document.createElement("input");
+      div.className = "row";
+      name.textContent = i.name + ", " + money(i.line_total);
+      name.style.flex = "1";
+      box.type = "number";
+      box.min = 0;
+      box.max = 99;
+      box.value = i.quantity;
+      box.style.width = "4em";
+      box.setAttribute("aria-label", "Quantity of " + i.name);
+      box.onchange = () => set(Number(box.value));
+      div.append(name, button("-", i.quantity - 1), box, button("+", Math.min(i.quantity + 1, 99)), button("Remove", 0));
+      return div;
+    }));
     if (!cart.items.length) $("items").textContent = "Your cart is empty. Add a product to start.";
     $("total").textContent = "Total " + money(cart.total);
   }

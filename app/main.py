@@ -11,6 +11,13 @@ PRODUCTS = {
     1: {"id": 1, "name": "Wireless Mouse", "price": 19.99},
     2: {"id": 2, "name": "Mechanical Keyboard", "price": 59.99},
     3: {"id": 3, "name": "USB-C Hub", "price": 34.50},
+    4: {"id": 4, "name": "Webcam", "price": 45.00},
+    5: {"id": 5, "name": "Headphones", "price": 79.99},
+    6: {"id": 6, "name": "Laptop Stand", "price": 29.99},
+    7: {"id": 7, "name": "External SSD", "price": 89.00},
+    8: {"id": 8, "name": "Monitor Light", "price": 39.50},
+    9: {"id": 9, "name": "Desk Mat", "price": 15.99},
+    10: {"id": 10, "name": "Bluetooth Speaker", "price": 49.99},
 }
 
 init_db()
@@ -91,5 +98,22 @@ def remove_item(user_id, product_id):
             row.quantity -= 1
         else:
             session.delete(row)
+        session.commit()
+        return jsonify(build_cart(session, user_id))
+
+@app.put("/cart/<user_id>/items/<int:product_id>")
+def set_quantity(user_id, product_id):
+    quantity = (request.get_json(silent=True) or {}).get("quantity")
+    if type(quantity) is not int or not 0 <= quantity <= 99:
+        return jsonify(error="quantity must be from 0 to 99"), 400
+
+    with SessionLocal() as session:
+        row = session.get(CartItem, (user_id, product_id))
+        if not row:
+            return jsonify(error="item not in cart"), 404
+        if quantity == 0:
+            session.delete(row)
+        else:
+            row.quantity = quantity
         session.commit()
         return jsonify(build_cart(session, user_id))
