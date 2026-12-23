@@ -6,3 +6,7 @@ deploy_key
 deploy_key.pub
 *.pem
 .pytest_cache/
+
+.terraform/
+*.tfstate*
+*.tfvars
