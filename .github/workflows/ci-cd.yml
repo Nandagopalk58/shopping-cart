@@ -52,7 +52,7 @@ jobs:
           docker push $IMAGE:${{ github.sha }}
           docker push $IMAGE:latest
 
-  deploy:
+    deploy:
     needs: build-and-push
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -63,23 +63,25 @@ jobs:
           SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
           TARGET: ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
           CART_IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/shopping-cart:${{ github.sha }}
         run: |
           set -e
           echo "$SSH_KEY" > key.pem
           chmod 600 key.pem
           OPTS="-i key.pem -o StrictHostKeyChecking=accept-new"
-          ssh $OPTS $TARGET "mkdir -p ~/shopping-cart/nginx"
+          ssh $OPTS $TARGET "mkdir -p ~/shopping-cart/nginx ~/shopping-cart/monitoring"
           scp $OPTS docker-compose.yml $TARGET:~/shopping-cart/docker-compose.yml
           scp $OPTS nginx/default.conf $TARGET:~/shopping-cart/nginx/default.conf
+          scp $OPTS monitoring/*.yml $TARGET:~/shopping-cart/monitoring/
           ssh $OPTS $TARGET bash -s <<EOF
           set -e
           cd ~/shopping-cart
-          printf 'POSTGRES_PASSWORD=%s\nCART_IMAGE=%s\n' '$POSTGRES_PASSWORD' '$CART_IMAGE' > .env
+          printf 'POSTGRES_PASSWORD=%s\nCART_IMAGE=%s\nGRAFANA_ADMIN_PASSWORD=%s\n' '$POSTGRES_PASSWORD' '$CART_IMAGE' '$GRAFANA_ADMIN_PASSWORD' > .env
           chmod 600 .env
           docker rm -f cart 2>/dev/null || true
           docker compose pull
           docker compose up -d
-          docker compose up -d --no-deps --force-recreate nginx
+          docker compose up -d --no-deps --force-recreate nginx prometheus
           curl -f --retry 10 --retry-delay 3 --retry-all-errors --resolve 35-154-133-154.sslip.io:443:127.0.0.1 https://35-154-133-154.sslip.io/health
           EOF

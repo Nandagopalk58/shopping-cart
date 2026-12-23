@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: cart-api
+    static_configs:
+      - targets: ["cart-api:5000"]
