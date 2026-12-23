@@ -54,3 +54,7 @@ The `terraform/` folder creates a security group and an EC2 instance with Docker
 
     pip install -r requirements-dev.txt
     pytest -v
+
+## Live demo
+
+[Open the shopping cart dashboard](https://35-154-133-154.sslip.io)
