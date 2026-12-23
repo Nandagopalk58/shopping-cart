@@ -5,7 +5,7 @@ from sqlalchemy import select, text
 from app.db import CartItem, SessionLocal, init_db
 
 app = Flask(__name__)
-metrics = PrometheusMetrics(app)
+metrics = PrometheusMetrics(app, group_by="url_rule")
 
 PRODUCTS = {
     1: {"id": 1, "name": "Wireless Mouse", "price": 19.99},
