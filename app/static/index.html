@@ -5,11 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shopping cart</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.5 "Segoe UI", sans-serif; max-width: 700px; margin: auto; padding: 24px; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #8886; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: #0b6e63; color: #fff; }
-  .total { font-size: 1.6rem; font-weight: 700; text-align: right; }
+  :root { color-scheme: light; }
+  body { font: 16px/1.5 "Segoe UI", sans-serif; max-width: 700px; margin: auto; padding: 24px; background: linear-gradient(160deg, #fff0f6, #e7f5ff, #ebfbee) fixed; color: #212529; }
+  h1 { color: #fff; background: linear-gradient(90deg, #6741d9, #c2255c, #d9480f); padding: 18px 24px; border-radius: 14px; margin-top: 0; }
+  h2 { color: #6741d9; }
+  .row { --c: #c2255c; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; margin: 8px 0; background: #fff; border-left: 8px solid var(--c); border-radius: 10px; }
+  .row:nth-child(6n+2) { --c: #6741d9; }
+  .row:nth-child(6n+3) { --c: #1971c2; }
+  .row:nth-child(6n+4) { --c: #0b7285; }
+  .row:nth-child(6n+5) { --c: #2b8a3e; }
+  .row:nth-child(6n) { --c: #d9480f; }
+  button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 14px; background: var(--c); color: #fff; }
+  button:hover { filter: brightness(1.15); }
+  input { font: inherit; padding: 6px; border: 2px solid var(--c); border-radius: 8px; }
+  .total { font-size: 1.6rem; font-weight: 700; text-align: right; color: #fff; background: #2b8a3e; padding: 12px 20px; border-radius: 12px; }
 </style>
 </head>
 <body>
